@@ -35,6 +35,7 @@ architecture arch of game is
 	signal dig_cnt    : unsigned(2 downto 0) := (others => '0'); -- 0..7
 	signal dig_addr   : chunk_addr_t := (others => '0');
 	signal part : std_logic_vector(0 to ROWS * COLS - 1) := (others => '0');
+	constant SLIVER : integer := 4;
 begin
 	gs <= s;
 
@@ -68,6 +69,7 @@ begin
 			variable c, r    : integer range 0 to 17;
 			variable cc, rr : integer;
 			variable hose_ok : boolean;
+			variable depth : integer;
 		begin
 			aligned := (v.px mod TILE = 0) and (v.py mod TILE = 0);
 
@@ -161,13 +163,23 @@ begin
 							v.py := v.py + dir_dy(nd);
 							start_dig := true;
 							if dir_dx(nd) /= 0 then
-							if dir_dx(nd) > 0 then c := (v.px + TILE - 1) / TILE; else c := v.px / TILE; end if;
-								r := v.py / TILE;
+								if dir_dx(nd) > 0 then
+									c := (v.px + TILE - 1) / TILE;  depth := (v.px + TILE - 1) mod TILE + 1;
+								else
+									c := v.px / TILE; 
+									depth := TILE - v.px mod TILE;
+								end if;
+								r := (v.py + 8) / TILE;
 							else
-								c := v.px / TILE;
-								if dir_dy(nd) > 0 then r := (v.py + TILE - 1) / TILE; else r := v.py / TILE; end if;
+								c := (v.px + 8) / TILE;
+								if dir_dy(nd) > 0 then
+									r := (v.py + TILE - 1) / TILE;  depth := (v.py + TILE - 1) mod TILE + 1;
+								else
+									r := v.py / TILE;
+									depth := TILE - v.py mod TILE;
+								end if;
 							end if;
-							if r >= ROW_DIRT0 and r <= ROW_DIRT1 then
+							if r >= ROW_DIRT0 and r <= ROW_DIRT1 and depth >= TILE - SLIVER then
 								pmark := r * COLS + c;
 							end if;
 							if dir_dx(nd) /= 0 then
