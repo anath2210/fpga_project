@@ -21,10 +21,10 @@ package digger_pkg is
 	constant ROW_DIRT1    : integer := 16;
 	constant ROW_HUD1     : integer := 17;
 
-	constant MAX_ENEMIES : integer := 5;
-	constant MAX_ROCKS   : integer := 4;
-	constant MAX_LIVES   : integer := 5;
-	constant START_LIVES : integer := 3;
+	constant MAX_ENEMIES  : integer := 5;
+	constant MAX_ROCKS    : integer := 4;
+	constant MAX_LIVES    : integer := 5;
+	constant START_LIVES  : integer := 3;
 
 	-- ===================== tuning =====================
 	constant PSPD           : integer := 12;
@@ -341,7 +341,7 @@ package body digger_pkg is
 		return st.dirt(r * COLS + c) = '0';
 	end function;
 
-	-- Checks 16x16 enemy footprint against thin walls (<= 4 px / <= 2 chunks) and rocks
+	-- Checks tile for thin walls and rocks
 	function enemy_span_ok(st : game_state_t; x, y : integer; ghost : boolean) return boolean is
 		variable c0, r0 : integer range 0 to 17;
 		variable c1, r1 : integer range 0 to 17;

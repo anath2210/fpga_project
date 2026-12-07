@@ -28,10 +28,8 @@ end game;
 architecture arch of game is
 	signal s : game_state_t;
 	signal q_up, q_down, q_left, q_right, q_pump, q_start : std_logic := '0';
-
-	-- 8-chunk (16-px) full-width tunnel carving burst state
 	signal dig_active : std_logic := '0';
-	signal dig_horiz  : std_logic := '0'; -- '1' = left/right (step +CHUNK_W), '0' = up/down (step +1)
+	signal dig_horiz  : std_logic := '0'; -- '1' = left/right, '0' = up/down
 	signal dig_cnt    : unsigned(2 downto 0) := (others => '0'); -- 0..7
 	signal dig_addr   : chunk_addr_t := (others => '0');
 	signal part : std_logic_vector(0 to ROWS * COLS - 1) := (others => '0');
@@ -55,8 +53,8 @@ begin
 		variable start_cy_v : integer range 0 to CHUNK_H - 1;
 		variable n_alive    : integer range 0 to MAX_ENEMIES;
 		variable pb         : rect_t;
-		variable pmark : integer range -1 to ROWS * COLS - 1;
-		variable reload : boolean;
+		variable pmark 		: integer range -1 to ROWS * COLS - 1;
+		variable reload 	: boolean;
 
 		procedure do_player is
 			variable want    : integer range -1 to 3;
@@ -67,9 +65,9 @@ begin
 			variable lx, ly  : integer;
 			variable i       : integer range 0 to MAX_ENEMIES - 1;
 			variable c, r    : integer range 0 to 17;
-			variable cc, rr : integer;
+			variable cc, rr  : integer;
 			variable hose_ok : boolean;
-			variable depth : integer;
+			variable depth 	 : integer;
 		begin
 			aligned := (v.px mod TILE = 0) and (v.py mod TILE = 0);
 
@@ -112,10 +110,10 @@ begin
 						if v.einfl(i) = 3 then
 							v.ealive(i) := '0';
 							v.einfl(i)  := 0;
-							v.gain := v.gain + pump_pts(v.ekind(i), (v.ey(i) + 8) / TILE,
-							                            v.pdir = 1 or v.pdir = 3);
-							v.pump_hit := -1;
-							v.hlen := 0;
+							v.gain 		:= v.gain + pump_pts(v.ekind(i), (v.ey(i) + 8) / TILE,
+							                            		v.pdir = 1 or v.pdir = 3);
+							v.pump_hit  := -1;
+							v.hlen 		:= 0;
 						else
 							v.einfl(i) := v.einfl(i) + 1;
 						end if;
@@ -124,9 +122,9 @@ begin
 					end if;
 				end if;
 			else
-				v.hlen := 0;
-				v.pump_hit := -1;
-				v.pcool := PUMP_FRAMES;
+				v.hlen 		:= 0;
+				v.pump_hit 	:= -1;
+				v.pcool 	:= PUMP_FRAMES;
 
 				want := -1;
 				if    q_up    = '1' then want := 0;
@@ -159,24 +157,24 @@ begin
 							end if;
 						end if;
 						if can then
-							v.px := v.px + dir_dx(nd);
-							v.py := v.py + dir_dy(nd);
-							start_dig := true;
+							v.px 		:= v.px + dir_dx(nd);
+							v.py 		:= v.py + dir_dy(nd);
+							start_dig 	:= true;
 							if dir_dx(nd) /= 0 then
 								if dir_dx(nd) > 0 then
 									c := (v.px + TILE - 1) / TILE;  depth := (v.px + TILE - 1) mod TILE + 1;
 								else
-									c := v.px / TILE; 
-									depth := TILE - v.px mod TILE;
+									c 		:= v.px / TILE; 
+									depth 	:= TILE - v.px mod TILE;
 								end if;
 								r := (v.py + 8) / TILE;
 							else
 								c := (v.px + 8) / TILE;
 								if dir_dy(nd) > 0 then
-									r := (v.py + TILE - 1) / TILE;  depth := (v.py + TILE - 1) mod TILE + 1;
+									r 		:= (v.py + TILE - 1) / TILE;  depth := (v.py + TILE - 1) mod TILE + 1;
 								else
-									r := v.py / TILE;
-									depth := TILE - v.py mod TILE;
+									r 		:= v.py / TILE;
+									depth 	:= TILE - v.py mod TILE;
 								end if;
 							end if;
 							if r >= ROW_DIRT0 and r <= ROW_DIRT1 and depth >= TILE - SLIVER then
@@ -191,8 +189,8 @@ begin
 								end if;
 								start_cy_v := v.py / 2;
 							else
-								dig_h_v := '0';
-								start_cx_v := v.px / 2;
+								dig_h_v 	:= '0';
+								start_cx_v 	:= v.px / 2;
 								if dir_dy(nd) > 0 then
 									start_cy_v := (v.py + TILE - 1) / 2;
 								else
@@ -236,7 +234,7 @@ begin
 						v.ebreath(i) := v.ebreath(i) - 1;
 
 					else
-						r8 := std_logic_vector(unsigned(v.lfsr(7 downto 0)) + to_unsigned(i * 59, 8));
+						r8 		:= std_logic_vector(unsigned(v.lfsr(7 downto 0)) + to_unsigned(i * 59, 8));
 						aligned := (v.ex(i) mod TILE = 0) and (v.ey(i) mod TILE = 0);
 						moving  := not aligned;
 
@@ -250,7 +248,7 @@ begin
 							if v.eghost(i) = 1 and alive_n > 1 and
 							   v.dirt((v.ey(i) / TILE) * COLS + v.ex(i) / TILE) = '0' then
 								v.eghost(i) := 0;
-								v.eage(i) := ghost_delay(v.rnd) / 2;
+								v.eage(i) 	:= ghost_delay(v.rnd) / 2;
 							end if;
 
 							if alive_n = 1 and v.ex(i) = 0 and v.ey(i) = ROW_SURF * TILE then
@@ -270,12 +268,12 @@ begin
 						end if;
 
 						if moving and v.ealive(i) = '1' then
-							spd := enemy_spd(v.rnd, v.eghost(i) > 0);
-							v.eacc(i) := v.eacc(i) + spd;
+							spd 		:= enemy_spd(v.rnd, v.eghost(i) > 0);
+							v.eacc(i) 	:= v.eacc(i) + spd;
 							if v.eacc(i) >= 16 then
-								v.eacc(i) := v.eacc(i) - 16;
-								nx := v.ex(i) + dir_dx(v.edir(i));
-								ny := v.ey(i) + dir_dy(v.edir(i));
+								v.eacc(i) 	:= v.eacc(i) - 16;
+								nx 			:= v.ex(i) + dir_dx(v.edir(i));
+								ny 			:= v.ey(i) + dir_dy(v.edir(i));
 								if nx < PF_W - TILE + 1 and ny < PF_H - TILE + 1 then
 									v.ex(i) := nx;
 									v.ey(i) := ny;
@@ -382,8 +380,8 @@ begin
 			if v.gain > 0 then
 				v.score := add_pts(v.score, v.gain);
 				v.gain  := 0;
-				sc_val := score_val(v.score);
-				hi_val := score_val(v.hiscore);
+				sc_val 	:= score_val(v.score);
+				hi_val 	:= score_val(v.hiscore);
 				if sc_val > hi_val then
 					v.hiscore := v.score;
 				end if;
@@ -403,14 +401,14 @@ begin
 		variable lf : std_logic_vector(15 downto 0);
 	begin
 		if rising_edge(clk) then
-			ram_we    <= '0';
-			init_ram  <= '0';
-			start_dig := false;
-			dig_h_v   := '0';
-			pmark := -1;
-			reload := false;
-			start_cx_v := 0;
-			start_cy_v := 0;
+			ram_we    	<= '0';
+			init_ram  	<= '0';
+			start_dig 	:= false;
+			dig_h_v   	:= '0';
+			pmark 		:= -1;
+			reload 		:= false;
+			start_cx_v 	:= 0;
+			start_cy_v 	:= 0;
 
 			if rst = '1' then
 				s          <= make_init;
@@ -423,8 +421,8 @@ begin
 				v := s;
 
 				for k in 1 to 8 loop
-					fb := v.lfsr(15) xor v.lfsr(13) xor v.lfsr(12) xor v.lfsr(10);
-					v.lfsr := v.lfsr(14 downto 0) & fb;
+					fb 		:= v.lfsr(15) xor v.lfsr(13) xor v.lfsr(12) xor v.lfsr(10);
+					v.lfsr 	:= v.lfsr(14 downto 0) & fb;
 				end loop;
 
 				case v.gstate is
@@ -433,7 +431,7 @@ begin
 						n_alive := alive_count(v);
 						do_player;
 						do_enemies(n_alive);
-						pb := player_box(v);
+						pb 		:= player_box(v);
 						do_rocks;
 						do_veg;
 
@@ -452,16 +450,16 @@ begin
 						n_alive := alive_count(v);
 
 						if v.dead = '1' then
-							v.gstate := 1;
-							v.gtimer := DEAD_FRAMES;
-							v.hlen := 0;
-							v.pump_hit := -1;
+							v.gstate 	:= 1;
+							v.gtimer 	:= DEAD_FRAMES;
+							v.hlen 		:= 0;
+							v.pump_hit 	:= -1;
 							if v.lives > 0 then v.lives := v.lives - 1; end if;
 						elsif n_alive = 0 then
-							v.gstate := 3;
-							v.gtimer := CLEAR_FRAMES;
-							v.hlen := 0;
-							v.pump_hit := -1;
+							v.gstate 	:= 3;
+							v.gtimer 	:= CLEAR_FRAMES;
+							v.hlen 		:= 0;
+							v.pump_hit 	:= -1;
 						end if;
 
 					when 1 =>
@@ -470,18 +468,18 @@ begin
 						elsif v.lives = 0 then
 							v.gstate := 2;
 						else
-							v := respawn(v);
-							v.gstate := 4;
-							v.gtimer := READY_FRAMES;
+							v 			:= respawn(v);
+							v.gstate 	:= 4;
+							v.gtimer 	:= READY_FRAMES;
 						end if;
 
 					when 2 =>
 						if q_start = '1' then
 							hi := v.hiscore;
 							lf := v.lfsr;
-							v := make_init;
-							v.hiscore := hi;
-							v.lfsr := lf;
+							v 			:= make_init;
+							v.hiscore 	:= hi;
+							v.lfsr 		:= lf;
 							init_ram <= '1';
 							init_map <= v.dirt;
 							reload := true;
@@ -507,14 +505,14 @@ begin
 				end case;
 
 				if q_start = '1' then
-					hi := v.hiscore;
-					lf := v.lfsr;
-					v := make_init;
-					v.hiscore := hi;
-					v.lfsr := lf;
-					init_ram <= '1';
-					init_map <= v.dirt;
-					reload := true;
+					hi 			:= v.hiscore;
+					lf 			:= v.lfsr;
+					v 			:= make_init;
+					v.hiscore 	:= hi;
+					v.lfsr 		:= lf;
+					init_ram 	<= '1';
+					init_map 	<= v.dirt;
+					reload 		:= true;
 				end if;
 
 				s <= v;
@@ -536,10 +534,10 @@ begin
 				ram_din  <= '0';
 
 				if dig_cnt = to_unsigned(7, 3) then
-					dig_active <= '0';
-					dig_cnt    <= (others => '0');
+					dig_active 	<= '0';
+					dig_cnt    	<= (others => '0');
 				else
-					dig_cnt <= dig_cnt + 1;
+					dig_cnt 	<= dig_cnt + 1;
 					if dig_horiz = '1' then
 						dig_addr <= resize(dig_addr + to_unsigned(CHUNK_W, CHUNK_ADDR_W), CHUNK_ADDR_W);
 					else

@@ -49,10 +49,10 @@ begin
 
 			if init_trig = '1' then
 				init_active <= '1';
-				init_addr <= 0;
-				init_map <= init_dirt;
-				init_cx <= 0;
-				init_cy <= 0;
+				init_addr 	<= 0;
+				init_map 	<= init_dirt;
+				init_cx 	<= 0;
+				init_cy 	<= 0;
 			elsif init_active = '1' then
 				tile_c := init_cx / 8;
 				tile_r := init_cy / 8;
