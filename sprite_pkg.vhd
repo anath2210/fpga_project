@@ -1,54 +1,29 @@
--- sprite_pkg.vhd  --  OWNER: Person B (Graphics & Level)
---
--- GOAL: the artwork. Every sprite is 8x8 pixels, stored as 8 text strings of 8 characters.
--- Each character is a palette index:
---     '0' = transparent (the background shows through)
---     '1','2','3' = three colors that YOU choose per sprite kind (see the palette section)
--- The renderer shows each sprite pixel as a 4x4 block, so an 8x8 sprite fills one 32x32 cell.
---
--- sprite_px(kind, sx, sy) returns 7 bits:  bit 6 = opaque?   bits 5..0 = color (R1 R0 G1 G0 B1 B0)
---
--- DONE FOR YOU: rgb6() and the dirt tile (S_DIRT) as a worked example, so you can see
--- brown dirt as soon as the video works.
---
--- TODO(B): design ORIGINAL art for the rest (this is your game's look; make it yours):
---   K_PLAYER  your digger. It is mirrored automatically when facing left, so design it
---             facing RIGHT. Idea: helmet, face, body in 3 colors.
---   K_BLOB    normal enemy (e.g. a round creature with eyes)
---   K_MID     the enemy slightly inflated (bigger)
---   K_BIG     the enemy very inflated (fills the whole 8x8)
---   K_GHOST   enemy moving through dirt: just a pair of eyes on a transparent background
---   K_ROCK    a boulder
---   K_HARP_H  pump line, horizontal piece (e.g. a 2-pixel-thick line across the middle rows)
---   K_HARP_V  pump line, vertical piece
--- For each: (a) declare a constant S_xxx : sprite_t, (b) add it to the first case in
--- sprite_px, (c) add its palette to the second case (which RGB for '1', '2', '3').
---
--- Colors: rgb6(r, g, b) with each channel 0..3, e.g. rgb6(3,0,0) = bright red,
--- rgb6(3,3,0) = yellow, rgb6(0,0,0) = black, rgb6(3,3,3) = white.
--- TIP: copy the sprite strings into a text editor with a grid, or draw on graph paper first.
--- sprite_pkg.vhd  --  GENERATED: 16x16 sprites (palette indices) and the 8x8 text font
--- Sprite pixel characters:  0 = transparent  1 white  2 red  3 blue  4 yellow  5 green
---                           6 orange  7 gray  8 black  9 skin
 library IEEE;
 use IEEE.std_logic_1164.all;
 
 package sprite_pkg is
 	type spr_t is array (0 to 15) of string(1 to 16);
+	
 	constant SPR_PLAYER_R : integer := 0;
 	constant SPR_PLAYER_U : integer := 1;
 	constant SPR_PLAYER_D : integer := 2;
-	constant SPR_WALKER : integer := 3;
+	constant SPR_WALKER   : integer := 3;
 	constant SPR_BREATHER : integer := 4;
-	constant SPR_GHOST : integer := 5;
-	constant SPR_ROCK : integer := 6;
-	constant SPR_VEG : integer := 7;
-	function spr_px(kind, sx, sy : integer) return integer;      -- palette index 0..9 (0 = see-through)
-	function pal(i : integer) return std_logic_vector;           -- palette index -> rrggbb (2 bits each)
-	function veg_color(tier : integer) return std_logic_vector;   -- colour of the vegetable body
-	constant CH_BLANK : integer := 21;                           -- char codes: 0-9 digits, 10 H, 11 I, 12 R, 13 G,
-	                                                             --   14 A, 15 M, 16 E, 17 O, 18 V, 19 D, 20 Y, 21 blank
-	function font_px(ch, fx, fy : integer) return boolean;       -- one pixel of an 8x8 glyph
+	constant SPR_GHOST    : integer := 5;
+	constant SPR_ROCK     : integer := 6;
+	constant SPR_VEG      : integer := 7;
+
+	-- color palette index 0-9 (0 = transparent)
+	function spr_px(kind, sx, sy : integer) return integer;
+	-- color palette index (rrggbb)      
+	function pal(i : integer) return std_logic_vector;    
+	-- color of the vegetable       
+	function veg_color(tier : integer) return std_logic_vector;
+	-- char codes: 0-9 digits, 10 H, 11 I, 12 R, 13 G,
+	-- 14 A, 15 M, 16 E, 17 O, 18 V, 19 D, 20 Y, 21 blank  
+	constant CH_BLANK : integer := 21;                           
+	-- one pixel of an 8x8 char visual                                                             
+	function font_px(ch, fx, fy : integer) return boolean;       
 end package;
 
 package body sprite_pkg is
@@ -70,6 +45,7 @@ package body sprite_pkg is
 		"0000333003330000",
 		"0000000000000000"
 	);
+
 	constant D_PLAYER_U : spr_t := (
 		"0000000220000000",
 		"0000000220000000",
@@ -88,6 +64,7 @@ package body sprite_pkg is
 		"0000333003330000",
 		"0000000000000000"
 	);
+
 	constant D_PLAYER_D : spr_t := (
 		"0000011111100000",
 		"0000111111110000",
@@ -106,6 +83,7 @@ package body sprite_pkg is
 		"0000333003330000",
 		"0000000220000000"
 	);
+
 	constant D_WALKER : spr_t := (
 		"0000000000000000",
 		"0000002222000000",
@@ -124,6 +102,7 @@ package body sprite_pkg is
 		"0004440000444000",
 		"0044440000444400"
 	);
+
 	constant D_BREATHER : spr_t := (
 		"0444888558884440",
 		"0844511551154480",
@@ -142,6 +121,7 @@ package body sprite_pkg is
 		"0022222552222200",
 		"0222220000222220"
 	);
+
 	constant D_GHOST : spr_t := (
 		"0000000000000000",
 		"0000000000000000",
@@ -160,6 +140,7 @@ package body sprite_pkg is
 		"0000000000000000",
 		"0000000000000000"
 	);
+
 	constant D_ROCK : spr_t := (
 		"0000088888800000",
 		"0088771117778800",
@@ -178,6 +159,7 @@ package body sprite_pkg is
 		"0000088888888000",
 		"0000000000000000"
 	);
+
 	constant D_VEG : spr_t := (
 		"0000050000500000",
 		"0000055005500000",
@@ -196,6 +178,7 @@ package body sprite_pkg is
 		"0000088888800000",
 		"0000000000000000"
 	);
+
 	function spr_px(kind, sx, sy : integer) return integer is
 		variable ch : character := '0';
 	begin
