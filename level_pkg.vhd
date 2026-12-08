@@ -49,7 +49,7 @@ package body level_pkg is
 				s.num_rocks     := 3;
 
 				s.ex(0 to 3)    := (16, 48, 144, 176);
-				s.ey(0 to 3).   := (48, 176, 208, 48);
+				s.ey(0 to 3)   := (48, 176, 208, 48);
 				s.ekind(0 to 3) := (0, 1, 0, 0);
 
 				s.rx(0 to 2)    := (48, 64, 160);
